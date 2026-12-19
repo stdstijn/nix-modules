@@ -16,14 +16,14 @@
     user = {
       name = lib.mkOption {
         type = lib.types.str;
-        example = "henk";
+        example = "user";
         description = "Login name of the machine's main user, who administers it through sudo.";
       };
 
       sshKeys = lib.mkOption {
         type = lib.types.listOf lib.types.str;
         default = [ ];
-        example = [ "ssh-ed25519 AAAAC3Nza... henk@kaasschaaf" ];
+        example = [ "ssh-ed25519 AAAAC3Nza... user@laptop" ];
         description = ''
           Public SSH keys that may log in as the main user. SSH accepts keys only, so without one
           the user can log in at the console but not over the network.

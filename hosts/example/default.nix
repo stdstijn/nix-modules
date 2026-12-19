@@ -1,21 +1,21 @@
 # Example host: shows how a host uses these modules, and lets you try them in a throwaway VM
-# (`just vm`, then log in as henk, password hagelslag).
+# (`just vm`, then log in as nixos, password nixos).
 {
   imports = [
     ./hardware.nix
   ];
 
-  networking.hostName = "kaasschaaf";
+  networking.hostName = "example";
 
   my = {
     disk.device = "/dev/vda";
-    user.name = "henk";
+    user.name = "nixos";
   };
 
   # A known password is fine in a throwaway VM only, so it is set for the VM variant alone. The
   # real system then has no way to log in, which NixOS refuses unless told it's intended: this
   # host is never installed.
-  virtualisation.vmVariant.users.users.henk.password = "hagelslag";
+  virtualisation.vmVariant.users.users.nixos.password = "nixos";
   users.allowNoPasswordLogin = true;
 
   boot.loader = {

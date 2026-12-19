@@ -69,7 +69,7 @@ vm host="example":
 
 # SSH into the VM started by `just vm`; remembers no host key, as each fresh VM gets new ones
 [group('nixos')]
-vm-ssh user="henk":
+vm-ssh user="nixos":
     ssh -p 2222 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null {{ user }}@127.0.0.1
 
 # Browse what ./result (or another store path) depends on

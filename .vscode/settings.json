@@ -1,0 +1,37 @@
+{
+  // Nix IDE: syntax highlighting + language server.
+  // nixd and nixfmt come from the devShell; the direnv extension puts them on VS Code's PATH.
+  "nix.enableLanguageServer": true,
+  "nix.serverPath": "nixd",
+  "nix.serverSettings": {
+    "nixd": {
+      "formatting": {
+        "command": [
+          "nixfmt"
+        ]
+      },
+      // Package/lib completion from the nixpkgs pinned in this flake.
+      "nixpkgs": {
+        "expr": "import (builtins.getFlake (toString ./.)).inputs.nixpkgs { }"
+      },
+      // Option completion and hover docs. `./.` is the workspace root (this repo). There is no
+      // home configuration here, so a minimal one is built just to read its options.
+      "options": {
+        "home-manager": {
+          "expr": "let f = builtins.getFlake (toString ./.); in (f.inputs.home-manager.lib.homeManagerConfiguration { pkgs = f.inputs.nixpkgs.legacyPackages.x86_64-linux; modules = [ f.homeModules.default { home = { username = \"user\"; homeDirectory = \"/home/user\"; stateVersion = \"26.11\"; }; } ]; }).options"
+        },
+        "nixos": {
+          "expr": "(builtins.getFlake (toString ./.)).nixosConfigurations.example.options"
+        }
+      }
+    }
+  },
+  "[nix]": {
+    "editor.defaultFormatter": "jnoortheen.nix-ide",
+    "editor.formatOnSave": true,
+    // nixfmt's max line width; it doesn't rewrap comments, so the ruler shows where to wrap them.
+    "editor.rulers": [
+      100
+    ]
+  }
+}
