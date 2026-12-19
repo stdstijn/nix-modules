@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Remove a libvirt VM completely, so vm-create can make an identical one again: its definition,
-# disk (with the snapshots inside it), UEFI NVRAM and TPM state. Leftover NVRAM or TPM state would
-# carry boot entries or keys from an earlier attempt into the new VM.
+# disks (with the snapshots inside them), UEFI NVRAM and TPM state. Leftover NVRAM or TPM state
+# would carry boot entries or keys from an earlier attempt into the new VM. Files in its CD drive
+# are kept.
 #
 # Usage: vm-destroy <vm>
 set -euo pipefail
@@ -29,4 +30,7 @@ fi
 if [[ $(virsh domstate "$vm") != "shut off" ]]; then
   virsh destroy "$vm"
 fi
-virsh undefine "$vm" --nvram --tpm --remove-all-storage --snapshots-metadata
+# Only the VM's own disks, by target name (vda, ...). --remove-all-storage would also delete
+# whatever is in its CD drive: libvirt runs as root, so even an installer ISO in the Nix store.
+disks=$(virsh domblklist "$vm" --details | awk '$2 == "disk" { print $3 }' | paste -sd,)
+virsh undefine "$vm" --nvram --tpm --storage "$disks" --snapshots-metadata

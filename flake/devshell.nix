@@ -16,6 +16,8 @@
         pkgs.writeShellApplication {
           name = "vm-${name}";
           runtimeInputs = [
+            pkgs.coreutils # sha256sum, realpath, paste
+            pkgs.gawk # awk
             pkgs.libvirt # virsh
             pkgs.virt-manager # virt-install
           ];
