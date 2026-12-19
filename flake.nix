@@ -46,6 +46,7 @@
         ./flake/devshell.nix
         ./flake/formatter.nix
         ./flake/git-hooks.nix
+        ./flake/nixos.nix
       ];
     };
 }

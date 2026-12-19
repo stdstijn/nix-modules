@@ -1,0 +1,44 @@
+# Our own options under `my.*`. Hosts differ in a few values (which disk, how much swap, ...);
+# declaring them as typed options lets a host set each one in a single line, and the shared modules
+# read them.
+{ lib, ... }:
+{
+  options.my = {
+    disk.device = lib.mkOption {
+      type = lib.types.str;
+      example = "/dev/disk/by-id/nvme-Samsung_SSD_980_PRO_1TB_S5GXNX0R123456";
+      description = ''
+        Whole disk that the disk layout is created on. It is wiped on install, so use a stable
+        /dev/disk/by-id path on real hardware.
+      '';
+    };
+
+    user = {
+      name = lib.mkOption {
+        type = lib.types.str;
+        example = "henk";
+        description = "Login name of the machine's main user, who administers it through sudo.";
+      };
+
+      sshKeys = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [ ];
+        example = [ "ssh-ed25519 AAAAC3Nza... henk@kaasschaaf" ];
+        description = ''
+          Public SSH keys that may log in as the main user. SSH accepts keys only, so without one
+          the user can log in at the console but not over the network.
+        '';
+      };
+
+      hashedPassword = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        description = ''
+          Password hash for console login and sudo, from `mkpasswd`. Ends up in the world-readable
+          Nix store; prefer a password file from a secrets manager on real machines. `null` sets
+          no password here.
+        '';
+      };
+    };
+  };
+}
