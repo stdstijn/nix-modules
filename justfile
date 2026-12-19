@@ -1,6 +1,11 @@
 # Shortcuts for everyday work on this repo; `just` lists them by group. Each recipe is a plain
 # command you can also type yourself, so reading a recipe shows what it does.
 
+# Defaults for the recipes below. A justfile that imports this one (see the dev shell) can set
+# its own with `set allow-duplicate-variables`.
+host := "example"
+ssh_user := "nixos"
+
 # List all recipes
 default:
     @just --list --unsorted
@@ -48,28 +53,28 @@ repl:
 
 # Build a host's system into ./result without activating it
 [group('nixos')]
-build host="example":
+build host=host:
     nh os build .#{{ host }} --out-link result
 
 # Print one setting of a host (just eval time.timeZone)
 [group('nixos')]
-eval option host="example":
+eval option host=host:
     nix eval .#nixosConfigurations.{{ host }}.config.{{ option }}
 
 # Print an option's documentation as this flake sees it (just doc services.openssh.enable)
 [group('nixos')]
-doc option host="example":
+doc option host=host:
     nix eval --raw .#nixosConfigurations.{{ host }}.options.{{ option }}.description
 
 # Build a host as a throwaway QEMU VM and start it (SSH: just vm-ssh)
 [group('nixos')]
-vm host="example":
+vm host=host:
     nh os build-vm .#{{ host }} -o result-vm
     ./result-vm/bin/run-*-vm
 
 # SSH into the VM started by `just vm`; remembers no host key, as each fresh VM gets new ones
 [group('nixos')]
-vm-ssh user="nixos":
+vm-ssh user=ssh_user:
     ssh -p 2222 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null {{ user }}@127.0.0.1
 
 # Browse what ./result (or another store path) depends on

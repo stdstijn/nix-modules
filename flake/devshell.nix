@@ -11,6 +11,13 @@
         # Also include the git-hooks shell: its packages and the shellHook that installs the hooks.
         inputsFrom = [ config.pre-commit.devShell ];
 
+        # Lets a flake that uses this dev shell reuse this repo's justfile: its own justfile can
+        # `import? '.direnv/nix-modules.just'`. The link follows the locked nix-modules revision.
+        shellHook = ''
+          mkdir -p .direnv
+          ln -sfn ${../justfile} .direnv/nix-modules.just
+        '';
+
         # Tools available on PATH inside the shell.
         packages = with pkgs; [
           nixd # language server
