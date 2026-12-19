@@ -56,6 +56,12 @@ repl:
 build host=host:
     nh os build .#{{ host }} --out-link result
 
+# Install a host onto a machine booted from the installer; WIPES its disk (scripts/install.sh).
+# keys: a folder with the host's SSH host keys, kept across reinstalls.
+[group('nixos')]
+install target host=host keys="":
+    install-host {{ target }} {{ host }} {{ keys }}
+
 # Print one setting of a host (just eval time.timeZone)
 [group('nixos')]
 eval option host=host:

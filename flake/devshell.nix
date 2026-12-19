@@ -23,6 +23,17 @@
           ];
           text = builtins.readFile ../scripts/vm/${name}.sh;
         };
+
+      # Same idea for scripts/install.sh. nix itself comes from the host: it must be the one
+      # whose store and daemon the flake is evaluated with.
+      installHost = pkgs.writeShellApplication {
+        name = "install-host";
+        runtimeInputs = [
+          pkgs.coreutils # install, mktemp
+          pkgs.nixos-anywhere
+        ];
+        text = builtins.readFile ../scripts/install.sh;
+      };
     in
     {
       devShells.default = pkgs.mkShell {
@@ -56,7 +67,8 @@
             "snapshot"
             "revert"
             "destroy"
-          ];
+          ]
+          ++ [ installHost ];
       };
     };
 }
