@@ -25,7 +25,11 @@ in
   ];
 
   flake = {
-    nixosModules.default = ../modules/nixos;
+    nixosModules = {
+      default = ../modules/nixos;
+      # Not part of `default`: it builds an install medium, not a host.
+      installer = ../modules/nixos/installer.nix;
+    };
     homeModules.default = ../modules/home;
     flakeModules.default = tooling;
   };

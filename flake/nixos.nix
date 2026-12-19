@@ -15,5 +15,14 @@ in
 {
   flake.nixosConfigurations = {
     example = mkHost ../hosts/example;
+
+    # Keeps the installer module evaluated by `nix flake check`. Without keys it lets nobody in over
+    # SSH; an importer builds its own with `my.user.sshKeys` set.
+    example-installer = inputs.nixpkgs.lib.nixosSystem {
+      modules = [
+        inputs.self.nixosModules.installer
+        { nixpkgs.hostPlatform = "x86_64-linux"; }
+      ];
+    };
   };
 }
