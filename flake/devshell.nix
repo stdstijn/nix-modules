@@ -7,14 +7,20 @@
   perSystem =
     { config, pkgs, ... }:
     let
-      # Each script becomes a command on PATH. writeShellApplication runs shellcheck on it at build
-      # time and pins the tools it calls (runtimeInputs), so it doesn't depend on what the host has
-      # installed. Only a running libvirt daemon is needed from the host.
-      vm-create = pkgs.writeShellApplication {
-        name = "vm-create";
-        runtimeInputs = [ pkgs.virt-manager ]; # virt-install
-        text = builtins.readFile ../scripts/vm/create.sh;
-      };
+      # Each script under scripts/vm/ becomes a command on PATH (vm-create, vm-snapshot, ...).
+      # writeShellApplication runs shellcheck on it at build time and pins the tools it calls
+      # (runtimeInputs), so it doesn't depend on what the host has installed. Only a running libvirt
+      # daemon is needed from the host.
+      vmScript =
+        name:
+        pkgs.writeShellApplication {
+          name = "vm-${name}";
+          runtimeInputs = [
+            pkgs.libvirt # virsh
+            pkgs.virt-manager # virt-install
+          ];
+          text = builtins.readFile ../scripts/vm/${name}.sh;
+        };
     in
     {
       devShells.default = pkgs.mkShell {
@@ -29,17 +35,25 @@
         '';
 
         # Tools available on PATH inside the shell.
-        packages = with pkgs; [
-          nixd # language server
-          nixfmt # formatter
-          statix # lints for anti-patterns
-          deadnix # finds unused bindings and arguments
-          nix-tree # dependency checker
-          just # runs the recipes in ./justfile
-          nh # nicer front-end for nixos-rebuild / home-manager (build, switch, diff, clean)
-          libvirt # virsh: manage the libvirt test VM
-          vm-create # create the libvirt test VM (scripts/vm/create.sh)
-        ];
+        packages =
+          with pkgs;
+          [
+            nixd # language server
+            nixfmt # formatter
+            statix # lints for anti-patterns
+            deadnix # finds unused bindings and arguments
+            nix-tree # dependency checker
+            just # runs the recipes in ./justfile
+            nh # nicer front-end for nixos-rebuild / home-manager (build, switch, diff, clean)
+            libvirt # virsh: manage the libvirt test VM
+          ]
+          # Create, snapshot, revert and remove the libvirt test VM.
+          ++ map vmScript [
+            "create"
+            "snapshot"
+            "revert"
+            "destroy"
+          ];
       };
     };
 }
