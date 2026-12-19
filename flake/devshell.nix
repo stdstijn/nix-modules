@@ -48,6 +48,7 @@
             just # runs the recipes in ./justfile
             nh # nicer front-end for nixos-rebuild / home-manager (build, switch, diff, clean)
             libvirt # virsh: manage the libvirt test VM
+            nixos-anywhere # installs a flake's NixOS system on a machine over SSH (runs disko)
           ]
           # Create, snapshot, revert and remove the libvirt test VM.
           ++ map vmScript [
