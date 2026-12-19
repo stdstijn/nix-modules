@@ -55,10 +55,12 @@ args=(
   # libvirt's NAT network with DHCP; `virsh domifaddr <name>` shows the address it handed out.
   --network "network=default,model=virtio,mac=$mac"
 
-  # virtio-gpu with 3D acceleration (virgl), shown through a local SPICE display with OpenGL, so a
-  # desktop can be tested with working graphics. listen=none: local viewers only, no TCP port.
-  --graphics "spice,listen=none,gl.enable=yes"
-  --video "virtio,accel3d=yes"
+  # virtio-gpu shown through a local SPICE display; listen=none: local viewers only, no TCP port.
+  # No 3D acceleration (virgl): it needs SPICE with OpenGL, which hands the viewer GPU buffers
+  # instead of pixels, and virt-manager's viewer can crash or stay black on some Wayland desktops
+  # (seen on COSMIC). A desktop in the VM then renders in software, which is slower but works.
+  --graphics "spice,listen=none"
+  --video "virtio"
 
   # Define the VM with the disks above and start it, without an install phase of its own.
   --import
