@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Create a libvirt test VM that boots an installer ISO, shaped like a modern desktop (UEFI with
+# Secure Boot support, TPM 2.0, VirtIO), so install, boot and disk-encryption steps can be tried
+# here before real hardware. Removing the VM (and its disk) and running this again gives an
+# identical one.
+#
+# Usage: vm-create <name> <iso>
+set -euo pipefail
+
+if [[ $# -ne 2 ]]; then
+  echo "usage: vm-create <name> <iso>" >&2
+  exit 1
+fi
+
+name=$1
+# qemu:///system runs QEMU as its own user, which can't read inside home directories. Resolving a
+# `result` link gives the path in the Nix store, which everyone can read.
+iso=$(realpath "$2")
+
+args=(
+  # The system-wide libvirt daemon (not a per-user session): its default network gives the VM an
+  # address the host can SSH to.
+  --connect qemu:///system
+  --name "$name"
+  # Lets libvirt pick suitable defaults for devices we don't specify.
+  --osinfo nixos-unstable
+
+  # q35 is the modern PC chipset (PCIe); Secure Boot firmware requires it.
+  --machine q35
+  # UEFI firmware with Secure Boot support but no keys enrolled: it boots anything for now, and
+  # own keys can be enrolled later. The firmware can't be swapped afterwards without losing the
+  # VM's NVRAM, so ask for this one from the start.
+  --boot "uefi,firmware.feature0.name=secure-boot,firmware.feature0.enabled=yes,firmware.feature1.name=enrolled-keys,firmware.feature1.enabled=no"
+  # Software TPM 2.0 (swtpm), for measured boot and TPM disk unlocking.
+  --tpm "backend.type=emulator,backend.version=2.0,model=tpm-crb"
+
+  # Show the guest the host's real CPU: fastest, and the guest sees the same features.
+  --cpu host-passthrough
+  --memory 8192
+  --vcpus 4
+
+  # New 64 GiB qcow2 image in the `default` storage pool. qcow2 grows as it fills and supports
+  # snapshots; VirtIO is the fast paravirtual disk (appears as /dev/vda).
+  --disk "size=64,format=qcow2,bus=virtio"
+  # libvirt's NAT network with DHCP; `virsh domifaddr <name>` shows the address it handed out.
+  --network "network=default,model=virtio"
+
+  # virtio-gpu with 3D acceleration (virgl), shown through a local SPICE display with OpenGL, so a
+  # desktop can be tested with working graphics. listen=none: local viewers only, no TCP port.
+  --graphics "spice,listen=none,gl.enable=yes"
+  --video "virtio,accel3d=yes"
+
+  --cdrom "$iso"
+  # Return once the VM has started; watch it in virt-manager.
+  --noautoconsole
+)
+
+virt-install "${args[@]}"
