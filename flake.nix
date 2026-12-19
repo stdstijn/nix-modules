@@ -30,6 +30,13 @@
       url = "github:cachix/git-hooks.nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Disk layout declared in Nix: the same description partitions the disk on install and
+    # becomes the system's fileSystems, LUKS and swap settings.
+    disko = {
+      url = "github:nix-community/disko";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   # Outputs: a function from the inputs to what this flake provides.

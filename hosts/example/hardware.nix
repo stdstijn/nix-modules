@@ -5,10 +5,4 @@
   imports = [ (modulesPath + "/profiles/qemu-guest.nix") ];
 
   nixpkgs.hostPlatform = "x86_64-linux";
-
-  # Placeholder so the system builds.
-  fileSystems."/" = {
-    device = "/dev/disk/by-label/nixos";
-    fsType = "btrfs";
-  };
 }

@@ -4,13 +4,25 @@
 { lib, ... }:
 {
   options.my = {
-    disk.device = lib.mkOption {
-      type = lib.types.str;
-      example = "/dev/disk/by-id/nvme-Samsung_SSD_980_PRO_1TB_S5GXNX0R123456";
-      description = ''
-        Whole disk that the disk layout is created on. It is wiped on install, so use a stable
-        /dev/disk/by-id path on real hardware.
-      '';
+    disk = {
+      device = lib.mkOption {
+        type = lib.types.str;
+        example = "/dev/disk/by-id/nvme-Samsung_SSD_980_PRO_1TB_S5GXNX0R123456";
+        description = ''
+          Whole disk that the disk layout is created on. It is wiped on install, so use a stable
+          /dev/disk/by-id path on real hardware.
+        '';
+      };
+
+      swapSize = lib.mkOption {
+        # The format disko passes to `btrfs filesystem mkswapfile`.
+        type = lib.types.strMatching "[0-9]+[KMGTP]";
+        example = "32G";
+        description = ''
+          Size of the swapfile. Hibernation writes the contents of RAM into it, so on a machine that
+          hibernates, about the RAM size is safest.
+        '';
+      };
     };
 
     user = {

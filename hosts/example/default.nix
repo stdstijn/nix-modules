@@ -8,7 +8,10 @@
   networking.hostName = "example";
 
   my = {
-    disk.device = "/dev/vda";
+    disk = {
+      device = "/dev/vda";
+      swapSize = "4G";
+    };
     user.name = "nixos";
   };
 

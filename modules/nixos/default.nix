@@ -3,6 +3,7 @@
   imports = [
     ./options.nix
     ./core
+    ./disk
     ./vm-variant.nix
   ];
 }

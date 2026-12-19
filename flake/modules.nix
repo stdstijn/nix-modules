@@ -26,7 +26,14 @@ in
 
   flake = {
     nixosModules = {
-      default = ../modules/nixos;
+      # disko's module comes from THIS flake's inputs (same reason as `tooling` above), so an
+      # importing flake gets the disk layout without a disko input of its own.
+      default = {
+        imports = [
+          inputs.disko.nixosModules.disko
+          ../modules/nixos
+        ];
+      };
       # Not part of `default`: it builds an install medium, not a host.
       installer = ../modules/nixos/installer.nix;
     };
