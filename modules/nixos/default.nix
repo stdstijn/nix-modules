@@ -4,6 +4,7 @@
     ./options.nix
     ./core
     ./disk
+    ./impermanence
     ./vm-variant.nix
   ];
 }

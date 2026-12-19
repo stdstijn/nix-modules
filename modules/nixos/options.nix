@@ -25,6 +25,12 @@
       };
     };
 
+    impermanence.enable = lib.mkEnableOption ''
+      a blank root filesystem on every boot. The initrd moves the old root aside (kept 30 days,
+      to look up forgotten state) and creates an empty one; only /nix, /home and /persist keep
+      their contents. Needs the disk layout from `my.disk`
+    '';
+
     user = {
       name = lib.mkOption {
         type = lib.types.str;
