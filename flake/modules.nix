@@ -26,11 +26,13 @@ in
 
   flake = {
     nixosModules = {
-      # disko's module comes from THIS flake's inputs (same reason as `tooling` above), so an
-      # importing flake gets the disk layout without a disko input of its own.
+      # disko's and preservation's modules come from THIS flake's inputs (same reason as `tooling`
+      # above), so an importing flake gets the disk layout and impermanence without inputs of its
+      # own.
       default = {
         imports = [
           inputs.disko.nixosModules.disko
+          inputs.preservation.nixosModules.default
           ../modules/nixos
         ];
       };

@@ -37,6 +37,10 @@
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Keeps chosen paths of the blank root on /persist, with systemd mount units and tmpfiles
+    # rules instead of an activation script. Has no inputs of its own, so nothing to follow.
+    preservation.url = "github:nix-community/preservation";
   };
 
   # Outputs: a function from the inputs to what this flake provides.
