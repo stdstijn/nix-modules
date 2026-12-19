@@ -41,7 +41,11 @@ args=(
 
   # New 64 GiB qcow2 image in the `default` storage pool. qcow2 grows as it fills and supports
   # snapshots; VirtIO is the fast paravirtual disk (appears as /dev/vda).
-  --disk "size=64,format=qcow2,bus=virtio"
+  --disk "size=64,format=qcow2,bus=virtio,boot.order=1"
+  # The ISO in a CD drive that stays attached (virt-install's --cdrom would treat it as install media
+  # and eject it after the first boot). Booted only while the disk has nothing bootable on it, like a
+  # USB stick left in a PC; after an install the disk comes first.
+  --disk "path=$iso,device=cdrom,readonly=on,boot.order=2"
   # libvirt's NAT network with DHCP; `virsh domifaddr <name>` shows the address it handed out.
   --network "network=default,model=virtio"
 
@@ -50,7 +54,8 @@ args=(
   --graphics "spice,listen=none,gl.enable=yes"
   --video "virtio,accel3d=yes"
 
-  --cdrom "$iso"
+  # Define the VM with the disks above and start it, without an install phase of its own.
+  --import
   # Return once the VM has started; watch it in virt-manager.
   --noautoconsole
 )
