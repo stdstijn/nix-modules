@@ -1,10 +1,7 @@
 # flake-parts module: `nix fmt` via treefmt. Also adds a `checks.<system>.treefmt` check, so
 # `nix flake check` fails when a file isn't formatted.
-{ inputs, ... }:
+# Needs treefmt-nix's flake-parts module, which flake/modules.nix imports alongside it.
 {
-  # treefmt-nix's own flake-parts module: declares the perSystem `treefmt` options used below.
-  imports = [ inputs.treefmt-nix.flakeModule ];
-
   perSystem = {
     treefmt = {
       # The file that marks the repository root; treefmt formats everything below it.

@@ -43,9 +43,7 @@
 
       # Flake-parts modules that define our outputs, one file per output.
       imports = [
-        ./flake/devshell.nix
-        ./flake/formatter.nix
-        ./flake/git-hooks.nix
+        ./flake/modules.nix
         ./flake/nixos.nix
       ];
     };

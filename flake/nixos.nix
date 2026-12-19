@@ -7,7 +7,7 @@ let
     hostModule:
     inputs.nixpkgs.lib.nixosSystem {
       modules = [
-        ../modules/nixos
+        inputs.self.nixosModules.default
         hostModule
       ];
     };
