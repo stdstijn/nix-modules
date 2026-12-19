@@ -58,6 +58,7 @@ build host=host:
 
 # Install a host onto a machine booted from the installer; WIPES its disk (scripts/install.sh).
 # keys: a folder with the host's SSH host keys, kept across reinstalls.
+[doc('Install a host onto a machine booted from the installer (wipes its disk)')]
 [group('nixos')]
 install target host=host keys="":
     install-host {{ target }} {{ host }} {{ keys }}
