@@ -65,7 +65,8 @@ in
                   mountOptions = btrfsOptions;
                 };
                 # A separate subvolume, because snapshots of a subvolume with an active swapfile
-                # fail. btrfs never compresses a swapfile, so no compress option here.
+                # fail. No compress option: btrfs takes it from the first mount, so /swap shows
+                # zstd anyway, but a swapfile is NOCOW and is never compressed.
                 "@swap" = {
                   mountpoint = "/swap";
                   mountOptions = [ "noatime" ];
