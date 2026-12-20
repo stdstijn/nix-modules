@@ -5,6 +5,7 @@
     ./core
     ./disk
     ./impermanence
+    ./snapper.nix
     ./vm-variant.nix
   ];
 }

@@ -31,6 +31,12 @@
       their contents. Needs the disk layout from `my.disk`
     '';
 
+    snapper.enable = lib.mkEnableOption ''
+      hourly btrfs snapshots of /home and /persist, thinned out over time by snapper. They bring
+      back deleted or overwritten files; the system itself rolls back through its generations.
+      Needs the disk layout from `my.disk`
+    '';
+
     user = {
       name = lib.mkOption {
         type = lib.types.str;
