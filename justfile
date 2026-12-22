@@ -26,7 +26,7 @@ lint:
 hooks:
     git hook run pre-commit
 
-# Evaluate all outputs and run all checks (formatting + hooks)
+# Evaluate all outputs and run all checks (formatting, hooks, VM tests)
 [group('development')]
 check:
     nix flake check

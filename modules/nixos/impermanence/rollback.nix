@@ -9,7 +9,12 @@
 
       # The unlocked LUKS device must exist; the real root must not be mounted yet.
       requires = [ "dev-mapper-crypted.device" ];
-      after = [ "dev-mapper-crypted.device" ];
+      # A resume from hibernation must get its chance first: the saved memory image still has @root
+      # mounted, so changing the filesystem before it is restored would corrupt it.
+      after = [
+        "dev-mapper-crypted.device"
+        "systemd-hibernate-resume.service"
+      ];
       before = [ "sysroot.mount" ];
 
       # Default dependencies would order it after the initrd's basic setup, too late here.
@@ -29,6 +34,10 @@
           mv /btrfs/@root "/btrfs/old_roots/$(date +%Y-%m-%d_%H%M%S)"
         fi
 
+        # A new, empty root for this boot. Before the cleanup below: whatever goes wrong there, the
+        # system has a root to boot from.
+        btrfs subvolume create /btrfs/@root
+
         # Delete old roots after 30 days. Their names are dates, which sort as text, so a string
         # comparison finds the expired ones (the initrd has no `find`).
         cutoff=$(date -d '30 days ago' +%Y-%m-%d)
@@ -39,12 +48,14 @@
           name=''${old##*/}
           if [[ $name < "$cutoff" ]]; then
             # -R: systemd may have created subvolumes inside it (e.g. /var/lib/machines).
-            btrfs subvolume delete -R "$old"
+            # A failure only warns: an undeletable old root wastes space, but must not stop the
+            # boot.
+            if ! btrfs subvolume delete -R "$old"; then
+              echo "warning: could not delete old root $name" >&2
+            fi
           fi
         done
 
-        # A new, empty root for this boot.
-        btrfs subvolume create /btrfs/@root
         umount /btrfs
       '';
     };

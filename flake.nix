@@ -56,6 +56,7 @@
       imports = [
         ./flake/modules.nix
         ./flake/nixos.nix
+        ./flake/tests.nix
       ];
     };
 }
