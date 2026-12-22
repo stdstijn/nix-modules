@@ -6,7 +6,7 @@
     # All packages and NixOS modules, from the rolling nixos-unstable branch.
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
-    # Framework that organises our outputs into modules (one file per output under ./flake/).
+    # Framework that organizes our outputs into modules (one file per output under ./flake/).
     flake-parts = {
       url = "github:hercules-ci/flake-parts";
       # Reuse our nixpkgs for flake-parts' library instead of pinning a second copy.
