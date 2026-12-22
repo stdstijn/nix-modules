@@ -18,6 +18,7 @@
             file = "/etc/machine-id";
             inInitrd = true;
           }
+
           {
             file = "/var/lib/systemd/random-seed";
             how = "symlink";
@@ -25,6 +26,7 @@
             configureParent = true;
           }
         ]
+
         # Every key sshd is configured to have, so a new key type is kept too. Symlinks, because
         # sshd generates missing keys on first start and must write them through to /persist.
         ++ lib.concatMap (key: [
@@ -42,19 +44,38 @@
 
         directories = [
           "/var/log"
+
           # When timers with Persistent= last ran, so they catch up on missed runs after a reboot.
           "/var/lib/systemd/timers"
           "/var/lib/systemd/coredump"
+
           # uid/gid assignments: without it, a removed and re-added user could get another uid.
           {
             directory = "/var/lib/nixos";
             inInitrd = true;
           }
         ]
+
         ++ lib.optional config.networking.dhcpcd.enable "/var/lib/dhcpcd"
+
         ++ lib.optionals config.networking.networkmanager.enable [
-          "/etc/NetworkManager/system-connections"
+          # Wi-Fi passwords and VPN secrets.
+          {
+            directory = "/etc/NetworkManager/system-connections";
+            mode = "0700";
+          }
           "/var/lib/NetworkManager"
+        ]
+
+        # Paired devices with their keys.
+        ++ lib.optional config.hardware.bluetooth.enable {
+          directory = "/var/lib/bluetooth";
+          mode = "0700";
+        }
+
+        # The chosen power profile.
+        ++ lib.optionals config.services.power-profiles-daemon.enable [
+          "/var/lib/power-profiles-daemon"
         ];
       };
     };
