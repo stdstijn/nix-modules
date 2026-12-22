@@ -25,7 +25,10 @@ Log in as `nixos` with password `nixos` (that password exists only in this throw
 
 **NixOS (`nixosModules.default`)**
 
-- Nix with flakes; trusted users `root` and `@wheel`; no channels.
+- Nix with flakes; no channels. Only root is a trusted user: a host that gets unsigned builds from
+  another machine (`nh os switch --target-host`) has to add its admins to
+  `nix.settings.trusted-users`.
+- The systemd-boot menu editor is off, so nobody at the keyboard can change the kernel command line.
 - Users are declared only: `users.mutableUsers = false`. One main user in `wheel`, with fish as
   login shell.
 - OpenSSH with keys only (no passwords, no root login); firewall on.
