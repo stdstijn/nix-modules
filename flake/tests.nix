@@ -47,6 +47,9 @@ let
                 machine.succeed("touch /forgotten /persist/kept")
                 machine_id = machine.succeed("cat /etc/machine-id")
 
+                # A service's secret, encrypted with the machine's own key.
+                machine.succeed("echo hello | systemd-creds encrypt --name=t - /persist/secret")
+
                 # Two expired roots. The first is a plain directory, which btrfs refuses to delete:
                 # that must stop neither the boot nor the cleanup of the second.
                 machine.succeed(
@@ -66,6 +69,9 @@ let
                     machine.fail("test -e /forgotten")
                     machine.succeed("test -e /persist/kept")
                     assert machine.succeed("cat /etc/machine-id") == machine_id
+
+                with subtest("the machine's secret key is kept"):
+                    assert machine.succeed("systemd-creds decrypt --name=t /persist/secret -") == "hello\n"
 
                 with subtest("old roots are kept for a while, expired ones deleted"):
                     machine.succeed(

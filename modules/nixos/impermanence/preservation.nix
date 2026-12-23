@@ -19,13 +19,6 @@
             file = "/etc/machine-id";
             inInitrd = true;
           }
-
-          {
-            file = "/var/lib/systemd/random-seed";
-            how = "symlink";
-            inInitrd = true;
-            configureParent = true;
-          }
         ]
 
         # Every key sshd is configured to have, so a new key type is kept too. Symlinks, because
@@ -46,9 +39,13 @@
         directories = [
           "/var/log"
 
-          # When timers with Persistent= last ran, so they catch up on missed runs after a reboot.
-          "/var/lib/systemd/timers"
-          "/var/lib/systemd/coredump"
+          # systemd's own state. Most of all the machine's secret key (credential.secret): services
+          # encrypt files with it, which nobody can read anymore once it is gone. Also when timers
+          # last ran, crash dumps, the random seed and the last known time.
+          {
+            directory = "/var/lib/systemd";
+            inInitrd = true;
+          }
 
           # uid/gid assignments: without it, a removed and re-added user could get another uid.
           {
