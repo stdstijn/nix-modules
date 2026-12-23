@@ -32,8 +32,14 @@ Log in as `nixos` with password `nixos` (that password exists only in this throw
 - Users are declared only: `users.mutableUsers = false`. One main user in `wheel`, with fish as
   login shell.
 - OpenSSH with keys only (no passwords, no root login); firewall on.
+- Optional, each with its own switch below: an encrypted disk layout, a blank root on every boot, and
+  snapshots of your data.
 - Settings for `nixos-rebuild build-vm`: SSH forwarded to `127.0.0.1:2222`, the VM disk kept in
   `.direnv/`.
+
+**Installer (`nixosModules.installer`)**
+
+- A NixOS installer ISO that lets `my.user.sshKeys` in as root, for an install over SSH.
 
 **home-manager (`homeModules.default`)**
 
@@ -58,6 +64,8 @@ Hosts configure the modules through a few options of their own:
 | `my.disk.enable` | bool | `false` | Disk layout: LUKS2 with btrfs subvolumes. Without it, declare your own file systems |
 | `my.disk.device` | string | (required with the layout) | Disk that is wiped on install; use `/dev/disk/by-id/…` on real hardware |
 | `my.disk.swapSize` | string | (required with the layout) | Size of the swapfile, e.g. `32G` |
+| `my.impermanence.enable` | bool | `false` | A blank `/` on every boot; only `/nix`, `/home` and `/persist` are kept. Needs the disk layout |
+| `my.snapper.enable` | bool | `false` | Hourly and pre-switch snapshots of `/home` and `/persist`. Needs the disk layout |
 
 `just doc my.user.sshKeys` prints an option's full description.
 
