@@ -25,6 +25,7 @@ let
             user.name = "nixos";
             impermanence.enable = true;
             disk = {
+              enable = true;
               device = "/dev/vda";
               swapSize = "128M";
             };

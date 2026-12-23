@@ -35,6 +35,14 @@ let
 in
 {
   config = lib.mkIf config.my.snapper.enable {
+    # Snapshots need /home and /persist to be btrfs subvolumes of their own.
+    assertions = [
+      {
+        assertion = config.my.disk.enable;
+        message = "my.snapper.enable needs the disk layout: set my.disk.enable.";
+      }
+    ];
+
     services.snapper = {
       configs = lib.mapAttrs (_: settings) subvolumes // {
         # The main user may list and restore their own snapshots without sudo. SYNC_ACL gives

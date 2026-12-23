@@ -4,8 +4,9 @@
 {
   config = lib.mkIf config.my.impermanence.enable {
     # Some preserved paths (/etc/machine-id, /var/lib/nixos) are set up in the initrd, before
-    # switching to the real system, so /persist must already be mounted there.
-    fileSystems."/persist".neededForBoot = true;
+    # switching to the real system, so /persist must already be mounted there. Only with the disk
+    # layout: half a file system entry would hide the message that the layout is missing.
+    fileSystems = lib.mkIf config.my.disk.enable { "/persist".neededForBoot = true; };
 
     # The base list every host keeps. A host adds its own paths by setting the same options:
     # lists merge.

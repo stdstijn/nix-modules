@@ -9,6 +9,7 @@
 
   my = {
     disk = {
+      enable = true;
       device = "/dev/vda";
       swapSize = "4G";
     };

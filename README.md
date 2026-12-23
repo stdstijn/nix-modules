@@ -55,7 +55,9 @@ Hosts configure the modules through a few options of their own:
 | `my.user.name` | string | (required) | Login name of the main user |
 | `my.user.sshKeys` | list of strings | `[ ]` | Public SSH keys that may log in as that user |
 | `my.user.hashedPassword` | string or null | `null` | Password hash (`mkpasswd`); ends up in the Nix store |
-| `my.disk.device` | string | (required when used) | Disk for the disk layout; use `/dev/disk/by-id/…` on real hardware |
+| `my.disk.enable` | bool | `false` | Disk layout: LUKS2 with btrfs subvolumes. Without it, declare your own file systems |
+| `my.disk.device` | string | (required with the layout) | Disk that is wiped on install; use `/dev/disk/by-id/…` on real hardware |
+| `my.disk.swapSize` | string | (required with the layout) | Size of the swapfile, e.g. `32G` |
 
 `just doc my.user.sshKeys` prints an option's full description.
 

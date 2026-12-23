@@ -5,6 +5,11 @@
 {
   options.my = {
     disk = {
+      enable = lib.mkEnableOption ''
+        the disk layout: an EFI system partition and a LUKS2 container with btrfs subvolumes. 
+        Without it, the host declares its own file systems
+      '';
+
       device = lib.mkOption {
         type = lib.types.str;
         example = "/dev/disk/by-id/nvme-Samsung_SSD_980_PRO_1TB_S5GXNX0R123456";
@@ -28,13 +33,13 @@
     impermanence.enable = lib.mkEnableOption ''
       a blank root filesystem on every boot. The initrd moves the old root aside (kept 30 days,
       to look up forgotten state) and creates an empty one; only /nix, /home and /persist keep
-      their contents. Needs the disk layout from `my.disk`
+      their contents. Needs the disk layout from `my.disk.enable`
     '';
 
     snapper.enable = lib.mkEnableOption ''
       hourly btrfs snapshots of /home and /persist, thinned out over time by snapper. They bring
       back deleted or overwritten files; the system itself rolls back through its generations.
-      Needs the disk layout from `my.disk`
+      Needs the disk layout from `my.disk.enable`
     '';
 
     user = {
